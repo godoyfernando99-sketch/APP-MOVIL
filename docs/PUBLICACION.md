@@ -7,12 +7,11 @@ Versión preparada: **1.0.39+39** (`versionCode 39`).
 - Se corrigió `useMock = False` por `useMock = false` en
   `lib/openai/openai_config.dart`, de modo que el escaneo real queda activo.
 - Se unificó la versión entre `pubspec.yaml` y `android/app/build.gradle`.
-- Se añadió validación automática en GitHub Actions: dependencias, análisis
-  de Flutter y compilación del Android App Bundle.
 
 ## Antes de subir a Google Play
 
-1. Confirmar que GitHub Actions termina en verde.
+1. Ejecutar el análisis y la compilación de Flutter; si se añade el workflow
+   de CI preparado, confirmar que GitHub Actions termina en verde.
 2. Retirar cualquier archivo `.jks` o `.keystore` del historial del
    repositorio público y valorar rotar la clave de subida en Play Console.
 3. Mover claves privadas o de API fuera del código fuente y restringirlas en
