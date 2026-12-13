@@ -23,10 +23,9 @@ android {
         minSdk = 24
         targetSdk = 35 
         
-        // IMPORTANTE: Si en tu pubspec.yaml no has subido la versión, 
-        // puedes forzarla aquí temporalmente para que Google la acepte:
-        versionCode 37
-        versionName "1.0.37"
+        // Debe coincidir con la versión declarada en pubspec.yaml.
+        versionCode 39
+        versionName "1.0.39"
         
         multiDexEnabled true
     }
