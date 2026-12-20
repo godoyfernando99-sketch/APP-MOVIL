@@ -75,11 +75,11 @@ class AnimalsPage extends StatelessWidget {
               _ScanOptionTile(
                 icon: Icons.nfc_rounded,
                 title: 'Identificar por Microchip',
-                subtitle: 'Usar sensor NFC de proximidad',
+                subtitle: 'Ingresar el número de microchip',
                 color: Colors.blueAccent,
                 onTap: () {
                   context.pop();
-                  context.push('${AppRoutes.scanCapture}/${animal.id}/chip');
+                  context.push(AppRoutes.scanCapture, extra: {'animalId': animal.id, 'mode': 'microchip'});
                 },
               ),
               const SizedBox(height: 12),
@@ -90,7 +90,7 @@ class AnimalsPage extends StatelessWidget {
                 color: Colors.greenAccent,
                 onTap: () {
                   context.pop();
-                  context.push('${AppRoutes.scanCapture}/${animal.id}/nochip');
+                  context.push(AppRoutes.scanCapture, extra: {'animalId': animal.id, 'mode': 'visual'});
                 },
               ),
             ],

@@ -305,6 +305,36 @@ class AuthController extends ChangeNotifier {
     }
   }
 
+  /// Elimina la cuenta y los datos asociados (requisito de Google Play).
+  /// Devuelve null si salió bien o un mensaje de error para mostrar.
+  Future<String?> deleteAccount() async {
+    final user = _auth.currentUser;
+    if (user == null) return 'No hay una sesión activa.';
+    try {
+      _isLoading = true;
+      notifyListeners();
+      _userSubscription?.cancel();
+      // Primero los datos en Firestore, después el usuario de Auth.
+      await _firestore.collection('users').doc(user.uid).delete();
+      await user.delete();
+      if (await _googleSignIn.isSignedIn()) {
+        await _googleSignIn.signOut();
+      }
+      _currentUser = null;
+      return null;
+    } on FirebaseAuthException catch (e) {
+      if (e.code == 'requires-recent-login') {
+        return 'Por seguridad, cierra sesión, vuelve a iniciar sesión e inténtalo de nuevo.';
+      }
+      return 'No se pudo eliminar la cuenta: ${e.message ?? e.code}';
+    } catch (e) {
+      return 'No se pudo eliminar la cuenta: $e';
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
+  }
+
   Future<void> signOut() async {
     try {
       _userSubscription?.cancel();

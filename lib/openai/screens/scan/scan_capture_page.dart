@@ -2,7 +2,6 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:nfc_manager/nfc_manager.dart'; 
 import 'package:scanneranimal/nav.dart';
 import 'package:scanneranimal/openai/ai_diagnosis_service.dart';
 import 'package:scanneranimal/widgets/farm_background_scaffold.dart';
@@ -25,68 +24,20 @@ class _ScanCapturePageState extends State<ScanCapturePage> {
   final List<Uint8List> _photos = [];
   bool _isProcessing = false;
   String? _detectedMicrochipId; 
-  bool _isNfcSupported = true;
   final ImagePicker _picker = ImagePicker();
+
+  final TextEditingController _microchipController = TextEditingController();
 
   @override
   void initState() {
     super.initState();
-    if (widget.mode == 'microchip') {
-      _startNfcSession();
-    }
-  }
-
-  // Lógica CORREGIDA para NfcManager 4.x.x con Cast explícito
-  void _startNfcSession() async {
-    bool isAvailable = await NfcManager.instance.isAvailable();
-    if (!isAvailable) {
-      if (mounted) setState(() => _isNfcSupported = false);
-      return;
-    }
-
-    NfcManager.instance.startSession(
-      pollingOptions: {NfcPollingOption.iso14443, NfcPollingOption.iso15693},
-      onDiscovered: (NfcTag tag) async {
-        try {
-          // LA CORRECCIÓN CLAVE: Añadimos 'as Map' antes de crear el Map de String/dynamic
-          final Map<String, dynamic> data = Map<String, dynamic>.from(tag.data as Map);
-
-          final nfcData = data['mifare'] ?? data['nfca'] ?? data['iso7816'];
-
-          // Verificamos si nfcData es un Map para extraer el identificador
-          final List<int>? identifier = (nfcData is Map) ? nfcData['identifier'] : null;
-
-          if (identifier != null) {
-            if (mounted) {
-              setState(() {
-                _detectedMicrochipId = identifier
-                    .map((e) => e.toRadixString(16).padLeft(2, '0'))
-                    .join(':')
-                    .toUpperCase();
-              });
-            }
-
-            await NfcManager.instance.stopSession();
-
-            if (mounted) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text("✅ Microchip detectado correctamente"),
-                  backgroundColor: Colors.blueAccent,
-                ),
-              );
-            }
-          }
-        } catch (e) {
-          debugPrint("Error leyendo NFC: $e");
-        }
-      },
-    );
+    // El NFC del teléfono (13,56 MHz) no puede leer el microchip implantado
+    // (134,2 kHz), así que el número se ingresa a mano.
   }
 
   @override
   void dispose() {
-    NfcManager.instance.stopSession().catchError((_) {});
+    _microchipController.dispose();
     super.dispose();
   }
 
@@ -181,7 +132,7 @@ class _ScanCapturePageState extends State<ScanCapturePage> {
         child: Column(
           children: [
             const SizedBox(height: 20),
-            if (isMicrochipMode) _buildNfcStatusIndicator(),
+            if (isMicrochipMode) _buildMicrochipField(),
             const SizedBox(height: 20),
             Text(
               "Análisis de ${widget.animalId}",
@@ -261,7 +212,7 @@ class _ScanCapturePageState extends State<ScanCapturePage> {
                     ),
                     child: Text(
                       isMicrochipMode && _detectedMicrochipId == null 
-                        ? "ESPERANDO MICROCHIP..." 
+                        ? "INGRESA EL MICROCHIP" 
                         : "ANALIZAR AHORA", 
                       style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18, color: Colors.white)
                     ),
@@ -274,61 +225,33 @@ class _ScanCapturePageState extends State<ScanCapturePage> {
     );
   }
 
-  Widget _buildNfcStatusIndicator() {
-    bool detected = _detectedMicrochipId != null;
-    if (!_isNfcSupported) {
-      return Container(
-        padding: const EdgeInsets.all(15),
-        decoration: BoxDecoration(
-          color: Colors.red.withOpacity(0.1),
+  Widget _buildMicrochipField() {
+    return TextField(
+      controller: _microchipController,
+      keyboardType: TextInputType.number,
+      maxLength: 15,
+      style: const TextStyle(color: Colors.white),
+      decoration: InputDecoration(
+        labelText: 'Número de microchip (15 dígitos)',
+        labelStyle: const TextStyle(color: Colors.white70),
+        hintText: 'Ej.: 941000012345678',
+        hintStyle: const TextStyle(color: Colors.white38),
+        counterStyle: const TextStyle(color: Colors.white38),
+        enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(15),
-          border: Border.all(color: Colors.redAccent),
+          borderSide: const BorderSide(color: Colors.blueAccent),
         ),
-        child: const Row(
-          children: [
-            Icon(Icons.error_outline, color: Colors.redAccent),
-            SizedBox(width: 15),
-            Text("NFC no disponible en este equipo", style: TextStyle(color: Colors.white)),
-          ],
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(15),
+          borderSide: const BorderSide(color: Colors.blueAccent, width: 2),
         ),
-      );
-    }
-
-    return Container(
-      padding: const EdgeInsets.all(15),
-      decoration: BoxDecoration(
-        color: detected ? Colors.blue.withOpacity(0.2) : Colors.orange.withOpacity(0.1),
-        borderRadius: BorderRadius.circular(15),
-        border: Border.all(color: detected ? Colors.blueAccent : Colors.orangeAccent),
       ),
-      child: Row(
-        children: [
-          Icon(
-            detected ? Icons.check_circle : Icons.sensors,
-            color: detected ? Colors.blueAccent : Colors.orangeAccent,
-          ),
-          const SizedBox(width: 15),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  detected ? "MICROCHIP IDENTIFICADO" : "BUSCANDO MICROCHIP...",
-                  style: TextStyle(
-                    color: detected ? Colors.blueAccent : Colors.orangeAccent,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 12
-                  ),
-                ),
-                if (detected)
-                  Text("ID: $_detectedMicrochipId", style: const TextStyle(color: Colors.white, fontSize: 14)),
-                if (!detected)
-                  const Text("Acerque el dispositivo al animal", style: TextStyle(color: Colors.white70, fontSize: 11)),
-              ],
-            ),
-          ),
-        ],
-      ),
+      onChanged: (value) {
+        final digits = value.replaceAll(RegExp(r'[^0-9]'), '');
+        setState(() {
+          _detectedMicrochipId = digits.length == 15 ? digits : null;
+        });
+      },
     );
   }
 }

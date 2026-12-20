@@ -94,7 +94,7 @@ class AnimalDetailPage extends StatelessWidget {
                     width: double.infinity,
                     height: 60,
                     child: FilledButton.icon(
-                      onPressed: () => context.push('${AppRoutes.scanCapture}/${animal.id}/chip'),
+                      onPressed: () => context.push(AppRoutes.scanCapture, extra: {'animalId': animal.id, 'mode': 'microchip'}),
                       style: FilledButton.styleFrom(
                         backgroundColor: t.colorScheme.primary,
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
@@ -114,7 +114,7 @@ class AnimalDetailPage extends StatelessWidget {
                     width: double.infinity,
                     height: 60,
                     child: OutlinedButton.icon(
-                      onPressed: () => context.push('${AppRoutes.scanCapture}/${animal.id}/nochip'),
+                      onPressed: () => context.push(AppRoutes.scanCapture, extra: {'animalId': animal.id, 'mode': 'visual'}),
                       style: OutlinedButton.styleFrom(
                         side: BorderSide(color: Colors.white.withOpacity(0.2)),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),

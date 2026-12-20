@@ -152,8 +152,43 @@ class ProfilePage extends StatelessWidget {
             const SizedBox(height: 32),
             ElevatedButton(
               style: ElevatedButton.styleFrom(backgroundColor: Colors.redAccent),
-              onPressed: () => auth.signOut(), // Usa tu método corregido
+              onPressed: () => auth.signOut(),
               child: const Text('CERRAR SESIÓN', style: TextStyle(color: Colors.white)),
+            ),
+            const SizedBox(height: 16),
+            TextButton(
+              onPressed: () async {
+                final confirmed = await showDialog<bool>(
+                  context: context,
+                  builder: (dialogContext) => AlertDialog(
+                    title: const Text('Eliminar cuenta'),
+                    content: const Text(
+                      'Se eliminarán tu cuenta y los datos asociados '
+                      '(perfil, plan e historial). Esta acción no se puede deshacer.',
+                    ),
+                    actions: [
+                      TextButton(
+                        onPressed: () => Navigator.pop(dialogContext, false),
+                        child: const Text('Cancelar'),
+                      ),
+                      TextButton(
+                        onPressed: () => Navigator.pop(dialogContext, true),
+                        child: const Text('Eliminar', style: TextStyle(color: Colors.redAccent)),
+                      ),
+                    ],
+                  ),
+                );
+                if (confirmed != true || !context.mounted) return;
+                final error = await auth.deleteAccount();
+                if (!context.mounted) return;
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text(error ?? 'Tu cuenta fue eliminada.'),
+                    backgroundColor: error == null ? Colors.green : Colors.redAccent,
+                  ),
+                );
+              },
+              child: const Text('ELIMINAR CUENTA', style: TextStyle(color: Colors.redAccent)),
             ),
           ],
         ),
