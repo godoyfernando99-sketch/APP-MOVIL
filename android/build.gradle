@@ -1,3 +1,5 @@
+import groovy.xml.XmlParser
+
 buildscript {
     ext.kotlin_version = '2.4.20'
     repositories {
@@ -44,23 +46,23 @@ subprojects {
             }
         }
         tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach {
-            kotlinOptions {
-                jvmTarget = "17"
-                allWarningsAsErrors = false
-                freeCompilerArgs += ["-nowarn", "-Xsuppress-version-warnings"]
+            compilerOptions {
+                jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
+                allWarningsAsErrors.set(false)
+                freeCompilerArgs.addAll(["-nowarn", "-Xsuppress-version-warnings"])
             }
         }
     }
 }
 
-rootProject.buildDir = "../build"
+rootProject.layout.buildDirectory.set(rootProject.file("../build"))
 subprojects {
-    project.buildDir = "${rootProject.buildDir}/${project.name}"
+    layout.buildDirectory.set(rootProject.layout.buildDirectory.dir(project.name))
 }
 subprojects {
     project.evaluationDependsOn(":app")
 }
 
 tasks.register("clean", Delete) {
-    delete rootProject.buildDir
+    delete rootProject.layout.buildDirectory
 }
