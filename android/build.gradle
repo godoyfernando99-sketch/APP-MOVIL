@@ -43,6 +43,12 @@ subprojects {
                     sourceCompatibility = JavaVersion.VERSION_17
                     targetCompatibility = JavaVersion.VERSION_17
                 }
+                // El lint de AGP 9.3 requiere JDK 21 y el CI usa JDK 17;
+                // se desactiva el lint de release para poder generar el AAB.
+                lint {
+                    checkReleaseBuilds = false
+                    abortOnError = false
+                }
             }
         }
         tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach {
