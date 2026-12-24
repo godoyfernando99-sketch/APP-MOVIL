@@ -1,0 +1,4 @@
+# Claves de firma: nunca en el repositorio
+*.jks
+*.keystore
+key.properties

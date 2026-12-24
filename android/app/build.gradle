@@ -5,6 +5,14 @@ plugins {
     id "dev.flutter.flutter-gradle-plugin"
 }
 
+def keystoreProperties = new Properties()
+def keystorePropertiesFile = rootProject.file("key.properties")
+if (keystorePropertiesFile.exists()) {
+    keystoreProperties.load(new FileInputStream(keystorePropertiesFile))
+}
+def env = System.getenv()
+def hasSigning = env.containsKey("ANDROID_KEYSTORE_PATH") || keystorePropertiesFile.exists()
+
 android {
     namespace = "com.scanneranimal.app"
     compileSdk = 36
@@ -28,6 +36,30 @@ android {
         versionName "1.0.39"
         
         multiDexEnabled true
+    }
+
+    signingConfigs {
+        release {
+            if (env.containsKey("ANDROID_KEYSTORE_PATH")) {
+                storeFile file(env["ANDROID_KEYSTORE_PATH"])
+                storePassword env["ANDROID_KEYSTORE_PASSWORD"]
+                keyAlias env["ANDROID_KEY_ALIAS"]
+                keyPassword env["ANDROID_KEY_PASSWORD"]
+            } else if (keystorePropertiesFile.exists()) {
+                storeFile file(keystoreProperties["storeFile"])
+                storePassword keystoreProperties["storePassword"]
+                keyAlias keystoreProperties["keyAlias"]
+                keyPassword keystoreProperties["keyPassword"]
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            if (hasSigning) {
+                signingConfig signingConfigs.release
+            }
+        }
     }
 
     packagingOptions {
