@@ -10,6 +10,16 @@ class LocalDb {
 
   Future<SharedPreferences> _prefs() => SharedPreferences.getInstance();
 
+  /// Borra los datos personales guardados en el teléfono (cuenta e
+  /// historial de escaneos). Conserva preferencias sin datos personales,
+  /// como el idioma.
+  Future<void> clearUserData() async {
+    final prefs = await _prefs();
+    await prefs.remove(_usersKey);
+    await prefs.remove(_currentUserKey);
+    await prefs.remove(_historyKey);
+  }
+
   // --- LOCALE ---
   Future<String?> getLocaleCode() async {
     try {

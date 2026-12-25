@@ -3,7 +3,8 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 import 'package:google_sign_in/google_sign_in.dart';
-import 'user_profile.dart'; 
+import 'user_profile.dart';
+import '../storage/local_db.dart'; 
 
 class AuthController extends ChangeNotifier {
   final FirebaseAuth _auth = FirebaseAuth.instance;
@@ -317,6 +318,8 @@ class AuthController extends ChangeNotifier {
       // Primero los datos en Firestore, después el usuario de Auth.
       await _firestore.collection('users').doc(user.uid).delete();
       await user.delete();
+      // Solo tras confirmar el borrado en Firebase, limpiar el teléfono.
+      await LocalDb().clearUserData();
       if (await _googleSignIn.isSignedIn()) {
         await _googleSignIn.signOut();
       }

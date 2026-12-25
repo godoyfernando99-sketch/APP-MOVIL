@@ -20,6 +20,7 @@ import 'package:scanneranimal/openai/screens/support/vip_support_page.dart';
 
 import 'package:scanneranimal/app/auth/auth_controller.dart'; 
 import 'package:scanneranimal/app/history/scan_models.dart';
+import 'package:scanneranimal/app/history/history_controller.dart';
 
 class AuthStateNotifier extends ChangeNotifier {
   StreamSubscription<User?>? _subscription;
@@ -181,6 +182,10 @@ class ProfilePage extends StatelessWidget {
                 if (confirmed != true || !context.mounted) return;
                 final error = await auth.deleteAccount();
                 if (!context.mounted) return;
+                if (error == null) {
+                  await context.read<HistoryController>().loadHistory();
+                  if (!context.mounted) return;
+                }
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
                     content: Text(error ?? 'Tu cuenta fue eliminada.'),
